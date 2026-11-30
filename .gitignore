@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# .NET
+bin/
+obj/
+*.user
+
+# Resultados y releases generados
+resultados.*
+mis_ofertas.*
+ofertas.*
+release/
+
+# Sistema
+.DS_Store
+Thumbs.db

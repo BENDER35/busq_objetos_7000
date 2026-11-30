@@ -1,0 +1,28 @@
+name: Espejo automático GitHub → GitLab
+
+# Se ejecuta en cada push (rama o tag). GitLab CI hace el camino inverso.
+# Como los commits son idénticos, el segundo push no genera nuevos eventos:
+# el bucle se detiene solo (last-write-wins si alguien edita en ambos lados).
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar en espejo y enviar a GitLab
+        env:
+          GLAB_TOKEN: ${{ secrets.GLAB_TOKEN }}
+          ORIGEN: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          DESTINO: https://oauth2:${{ secrets.GLAB_TOKEN }}@gitlab.com/BENDER_5000/busq_objetos_7000.git
+        run: |
+          set -euo pipefail
+          git clone --mirror "$ORIGEN" mirror.git
+          git -C mirror.git remote add gitlab "$DESTINO"
+          git -C mirror.git push --force gitlab 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+          echo "Espejo GitHub → GitLab completado (${GITHUB_SHA:0:12})"

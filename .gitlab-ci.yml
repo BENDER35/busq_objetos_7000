@@ -1,0 +1,33 @@
+stages:
+  - test
+  - mirror
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+python-tests:
+  stage: test
+  image: python:3.13-slim
+  script:
+    - python3 -m unittest discover -s python -v
+    - python3 scripts/empaquetar.py --version 1.0.0 --salida /tmp/release-test.zip
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+mirror-a-github:
+  stage: mirror
+  image: alpine:3.20
+  before_script:
+    - apk add --no-cache git
+  script:
+    # Clonamos en espejo para tener todas las ramas y tags, independientemente
+    # de la estrategia de checkout del runner. Los pushes idénticos son no-op:
+    # no se dispara un nuevo evento en GitHub y el bucle se detiene.
+    - git clone --mirror "$CI_REPOSITORY_URL" mirror.git
+    - git -C mirror.git remote add github "https://x-access-token:${GH_TOKEN}@github.com/BENDER35/busq_objetos_7000.git"
+    - git -C mirror.git push --force github 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+    - echo "Espejo GitLab → GitHub completado ($CI_COMMIT_SHA)"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
