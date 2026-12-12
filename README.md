@@ -181,3 +181,20 @@ $env:GH_TOKEN = "tu-token-de-github"
 ```
 
 Los repositorios de destino ya vienen configurados en `mirror.json`; también puedes indicarlos con `--repo=owner/name.git`.
+
+<!-- PLATAFORMAS:INICIO -->
+## Plataformas: Windows · Android (APK) · Termux y espejo GitHub <-> GitLab
+
+| Plataforma | Versión en este repo | Uso |
+|---|---|---|
+| Linux | Programa principal del repo (`dotnet/BuscadorObjetos.csproj`) | Ejecuta el programa como indica el README principal |
+| Windows | `windows/busq-objetos-7000.cmd` / `windows/busq-objetos-7000.ps1`, o el proyecto .NET: `dotnet/BuscadorObjetos.csproj` | `powershell -ExecutionPolicy Bypass -File windows\busq-objetos-7000.ps1 --list` · `windows\busq-objetos-7000.cmd` |
+| Android (APK) | `android/busq-objetos-7000.apk` (WebView + puente a Termux) | Instala el APK y pulsa «Ejecutar en Termux» (requiere Termux de F-Droid) |
+| Termux | `termux/busq-objetos-7000.sh` | `bash termux/busq-objetos-7000.sh --install` · `bash termux/busq-objetos-7000.sh --list` · `bash termux/busq-objetos-7000.sh --run 1` |
+
+- **Espejo bidireccional automático:** GitHub: https://github.com/BENDER35/busq_objetos_7000 · GitLab: https://gitlab.com/BENDER_5000/busq_objetos_7000
+- GitLab → GitHub: *push mirror* nativo de GitLab (Settings → Repository → Mirroring) + respaldo `mirror-pull-gitlab.yml`.
+- GitHub → GitLab: workflow `mirror-to-gitlab.yml` + `scripts/mirror.sh --to gitlab` (sin `--force`; si diverge, avisa).
+- Verificar sin escribir: `bash scripts/mirror.sh --to gitlab --verify` y `bash scripts/mirror.sh --to github --verify`.
+- Detalle completo y comandos de compilación: [`PLATAFORMAS.md`](PLATAFORMAS.md).
+<!-- PLATAFORMAS:FIN -->
