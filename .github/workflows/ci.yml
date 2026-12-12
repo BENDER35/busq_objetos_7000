@@ -1,0 +1,26 @@
+name: CI (Python + .NET)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s python -v
+      - run: python3 scripts/empaquetar.py --version 1.0.0 --salida /tmp/release-test.zip
+
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build dotnet/BuscadorObjetos.csproj -c Release --nologo
+      - run: dotnet run --project dotnet/BuscadorObjetos.csproj -c Release --no-build -- --demo --json --salida /tmp/dotnet-test
